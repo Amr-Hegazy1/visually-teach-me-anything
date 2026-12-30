@@ -1,0 +1,30 @@
+# your lessons, voices, settings and API keys
+data/
+.env
+*.local.json
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.ruff_cache/
+
+# only for compiling the styles
+node_modules/
+
+# manim / media scratch
+media/
+*.mp4
+*.wav
+!docs/**/*.mp4
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

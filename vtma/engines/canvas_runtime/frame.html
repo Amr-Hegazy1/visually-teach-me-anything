@@ -1,0 +1,31 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:">
+<style>/*FONTS*/</style>
+<style>html,body{margin:0;background:#05040f;overflow:hidden;width:100%;height:100%}canvas{width:100%;height:100%;object-fit:contain;display:block}</style>
+</head><body><canvas id="movie" width="1920" height="1080"></canvas>
+<script>/*COASTLINES*/</script>
+<script>/*ENGINE*/</script>
+<script>
+// Bridge between the sandboxed scene and the player page. Scene code never sees the parent.
+(function(){
+  const post = (m) => window.parent.postMessage(m, '*');
+  let lastErr = 0;
+  window.addEventListener('message', async (e) => {
+    const m = e.data || {};
+    if (m.type === 'load') {
+      const r = await VTMA.load(m.code, m.spec, m.frame || null);
+      if (r.ok) VTMA.render(m.t || 0);
+      post({type: 'loaded', id: m.id, ok: r.ok, error: r.error || null});
+    } else if (m.type === 'draw') {
+      const r = VTMA.render(m.t);
+      if (!r.ok && performance.now() - lastErr > 2000) { lastErr = performance.now(); post({type: 'error', message: String(r.error).slice(0, 500)}); }
+    } else if (m.type === 'snapshot') {
+      VTMA.render(m.t);
+      post({type: 'snapshot', id: m.id, data: movie.toDataURL('image/jpeg', 0.9)});
+    }
+  });
+  post({type: 'ready'});
+})();
+</script>
+</body></html>

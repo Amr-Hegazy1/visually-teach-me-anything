@@ -1,0 +1,13 @@
+{
+  "name": "vtma-web-styles",
+  "private": true,
+  "description": "Only needed to change the look of the web app: compiles vtma/web/tailwind.css to vtma/web/app.css.",
+  "scripts": {
+    "css": "tailwindcss -i vtma/web/tailwind.css -o vtma/web/app.css --minify",
+    "css:watch": "tailwindcss -i vtma/web/tailwind.css -o vtma/web/app.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

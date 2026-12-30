@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "visually-teach-me-anything"
+version = "0.1.0"
+description = "Type a topic or drop in a lecture and get an animated, narrated explainer video. Pause it, ask a question, and the teacher draws the answer before carrying on."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Visually Teach Me Anything contributors" }]
+keywords = ["education", "manim", "explainer", "llm", "animation", "tts", "teaching"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: OS Independent",
+  "Topic :: Education",
+  "Topic :: Multimedia :: Video",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.27",
+  "python-multipart>=0.0.9",
+  "httpx>=0.27",
+  "imageio-ffmpeg>=0.5",
+  "pypdf>=4.0",
+  "pypdfium2>=4.20",
+  "python-pptx>=0.6.23",
+  "python-docx>=1.1",
+  "edge-tts>=6.1.12",
+  "pillow>=10",
+  "ddgs>=9",  # free web search (DuckDuckGo and others) for looking topics up
+]
+
+[project.optional-dependencies]
+# Chalkboard engine (math animation). Linux also needs: libcairo2-dev libpango1.0-dev pkg-config.
+# matplotlib typesets equations in Computer Modern when LaTeX is not installed.
+manim = ["manim>=0.18", "matplotlib>=3.7"]
+# Storybook engine checks, previews and MP4 export run in headless Chromium.
+canvas = ["playwright>=1.40"]
+# Local speech recognition for spoken questions and auto-transcribing reference voices.
+stt = ["faster-whisper>=1.0"]
+# Tools from MCP servers while a topic is looked up (Settings > Web research). The MCP SDK needs Python 3.11+.
+mcp = ["mcp>=2; python_version >= '3.11'"]
+all = ["manim>=0.18", "matplotlib>=3.7", "playwright>=1.40", "mcp>=2; python_version >= '3.11'"]
+dev = ["pytest>=8", "pytest-asyncio>=0.23"]
+
+[project.scripts]
+vtma = "vtma.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/your-name/visually-teach-me-anything"
+
+[tool.setuptools.packages.find]
+include = ["vtma*"]
+
+[tool.setuptools.package-data]
+vtma = [
+  "web/*", "web/**/*",
+  "engines/manim_runtime/*",
+  "engines/manim_runtime/fonts/*",
+  "engines/canvas_runtime/*",
+  "engines/canvas_runtime/fonts/*",
+  "pipeline/prompts/*",
+  "tts/workers/*",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "B", "I"]
+ignore = ["B008", "B904", "B905"]  # B008: FastAPI's File()/Form() defaults
+
+[tool.ruff.lint.per-file-ignores]
+"vtma/engines/manim_runtime/vtma_manim.py" = ["F403", "F405"]  # mirrors `from manim import *`, as scene code does

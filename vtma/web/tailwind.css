@@ -1,0 +1,305 @@
+/* The look of the web app. Edit this file, then run "npm run css" to compile it to app.css, which is what is served.
+   Black on white or white on black, and nothing in between but greys. Red is the only colour, and it means a problem. */
+@import "tailwindcss" source(none);
+@source "./index.html";
+@source "./js";
+
+@font-face {
+  font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap;
+  src: url("/static/fonts/instrument-sans-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-130, U+132-133, U+136-13E, U+141-148, U+14A-151, U+154-15B, U+15E-161, U+164-17E, U+1CD-1CE, U+218-21B, U+237, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+@font-face {
+  font-family: "Instrument Sans"; font-weight: 400 700; font-display: swap;
+  src: url("/static/fonts/instrument-sans-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2191, U+2193, U+2212;
+}
+
+:root {
+  color-scheme: light;
+  --bg: #fff; --ink: #000; --muted: #666; --line: #e6e6e6; --edge: #c9c9c9; --fill: #f5f5f5; --bad: #c5221f;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23666' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+/* the picture area stays dark in both themes, like any video player */
+[data-theme="dark"], .stage {
+  color-scheme: dark;
+  --bg: #000; --ink: #fff; --muted: #949494; --line: #232323; --edge: #454545; --fill: #121212; --bad: #ff6b63;
+  --chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23949494' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+}
+
+@theme inline {
+  --color-bg: var(--bg); --color-ink: var(--ink); --color-muted: var(--muted); --color-line: var(--line);
+  --color-edge: var(--edge); --color-fill: var(--fill); --color-bad: var(--bad);
+  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-lg: 8px; --radius-xl: 12px;
+}
+
+@layer base {
+  html { scrollbar-color: var(--edge) transparent; }
+  body { @apply bg-bg text-ink text-[15px] leading-normal antialiased; }
+  h1 { @apply text-3xl font-medium tracking-tight text-balance; }
+  h2 { @apply text-xl font-medium tracking-tight; }
+  h3 { @apply text-[15px] font-medium; }
+  b { @apply font-medium; }
+  p a, li a { @apply underline decoration-edge underline-offset-4 hover:decoration-ink; }
+  button, summary, select, label:has(input[type=checkbox], input[type=radio]) { cursor: pointer; }
+  button:disabled, select:disabled { cursor: default; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  ::selection { background: var(--ink); color: var(--bg); }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  code, pre { @apply font-mono text-[12.5px]; }
+  pre { @apply overflow-auto whitespace-pre-wrap break-words; }
+  summary::marker { color: var(--muted); }
+
+  input:is([type=text], [type=password], [type=number], [type=url]), select, textarea {
+    @apply w-full rounded-lg border border-line bg-bg px-3 py-2 transition-colors hover:border-edge;
+  }
+  input:is([type=text], [type=password], [type=number], [type=url]):focus, select:focus, textarea:focus { @apply border-ink outline-none; }
+  [aria-invalid="true"] { border-color: var(--bad) !important; }
+  textarea { @apply resize-y; }
+  select { @apply appearance-none truncate bg-no-repeat pr-9 disabled:opacity-50; background-image: var(--chevron); background-position: right 10px center; background-size: 16px; }
+  select option, select optgroup { background: var(--bg); color: var(--ink); }
+  input[type=checkbox], input[type=radio] {
+    @apply m-0 size-[18px] flex-none appearance-none rounded-[5px] border border-edge bg-center bg-no-repeat transition-colors hover:border-ink checked:border-ink checked:bg-ink;
+  }
+  input[type=radio] { @apply rounded-full; }
+  input[type=checkbox]:checked { position: relative; }
+  input[type=checkbox]:checked::after { content: ""; position: absolute; left: 5.5px; top: 2px; width: 5px; height: 9px; border: solid var(--bg); border-width: 0 1.75px 1.75px 0; transform: rotate(45deg); }
+  input[type=radio]:checked { box-shadow: inset 0 0 0 4.5px var(--bg); }
+  input[type=file] { @apply text-sm text-muted file:mr-3 file:h-9 file:cursor-pointer file:rounded-lg file:border file:border-solid file:border-line file:bg-transparent file:px-3.5 file:text-ink hover:file:bg-fill; }
+}
+
+@layer components {
+  .muted { @apply text-muted; }
+  .small { @apply text-[13px]; }
+
+  /* ---------------------------------------------------------------- frame */
+  .top { @apply sticky top-0 z-20 flex h-14 items-center gap-8 border-b border-line bg-bg px-6 max-sm:gap-4; }
+  .brand { @apply max-sm:hidden font-medium tracking-tight whitespace-nowrap; }
+  .top nav { @apply flex gap-6; }
+  .top nav a { @apply text-sm whitespace-nowrap text-muted transition-colors hover:text-ink aria-[current=page]:text-ink; }
+  .conn { @apply max-md:invisible ml-auto min-w-0 max-w-90 truncate text-[13px] text-muted transition-colors hover:text-ink; }
+  .conn.warn { @apply text-bad; }
+  .top .conn + .btn { @apply -mx-2; }
+  #offline { @apply sticky top-14 z-20 bg-ink px-6 py-2 text-center text-sm text-bg; }
+  main { @apply mx-auto max-w-[1360px] px-6 pt-10 pb-24; }
+  .loading { @apply flex justify-center py-32 opacity-0; animation: appear .2s .3s forwards; }
+  .loading:has(+ :not(:empty)) { display: none; }  /* the page has begun to show by itself */
+  .page-head { @apply mb-8 flex flex-wrap items-center justify-between gap-4; }
+  .empty { @apply flex flex-col items-center gap-5 py-32 text-center; }
+
+  /* ---------------------------------------------------------------- controls */
+  .btn { @apply inline-flex h-9 items-center justify-center gap-2 rounded-lg border border-line px-3.5 text-sm whitespace-nowrap transition-colors select-none enabled:hover:bg-fill disabled:opacity-40; }
+  a.btn { @apply no-underline hover:bg-fill; }
+  .btn.primary { @apply border-ink bg-ink font-medium text-bg enabled:hover:opacity-80; }
+  a.btn.primary { @apply hover:opacity-80; }
+  .btn.ghost { @apply border-transparent text-muted enabled:hover:text-ink; }
+  .btn.danger { @apply enabled:hover:text-bad; }
+  .btn.sm { @apply h-8 px-3 text-[13px]; }
+  .btn.icon { @apply w-9 flex-none px-0; }
+  .btn.sm.icon { @apply w-8; }
+  .btn .spinner { @apply size-3.5; }
+  .row { @apply flex flex-wrap items-center gap-3; }
+  .row.end { @apply mt-5 justify-end; }
+  .grid2 { @apply grid gap-x-5 sm:grid-cols-2; }
+  .grid3 { @apply grid items-end gap-x-5 md:grid-cols-3; }
+  .field { @apply mb-5 block; }
+  .field > span { @apply mb-1.5 block text-[13px] text-muted; }
+  .field > .small { @apply mt-1.5; }
+  .check { @apply flex items-start gap-3 py-1.5; }
+  .check input { @apply mt-0.5; }
+  .pill { @apply inline-flex flex-none items-center text-[13px] whitespace-nowrap text-muted tabular-nums; }
+  .pill.bad { @apply text-bad; }
+  .pill.busy::before { @apply mr-2 size-1.5 rounded-full bg-ink content-['']; animation: pulse 1.6s ease-in-out infinite; }
+  .chips { @apply flex flex-wrap gap-2; }
+  .chip { @apply rounded-full border border-line px-3 py-1 text-[13px] text-muted transition-colors hover:border-edge hover:text-ink; }
+  .seg { @apply -mx-1 flex flex-wrap gap-1; }
+  .seg button { @apply rounded-md px-3 py-1 text-muted transition-colors enabled:hover:text-ink disabled:opacity-40 aria-pressed:bg-ink aria-pressed:text-bg aria-pressed:enabled:hover:text-bg; }
+  .spinner { @apply inline-block size-4 flex-none rounded-full border-[1.5px] border-edge align-[-3px]; border-top-color: var(--ink); animation: spin .8s linear infinite; }
+  .spinner.big { @apply size-7; }
+  .progress { @apply h-[3px] overflow-hidden rounded-full bg-line; }
+  .progress > div { @apply h-full rounded-full bg-ink; transition: width .8s linear; }
+  .progress.unknown > div { @apply w-[30%]; animation: slide 1.5s ease-in-out infinite alternate; }
+
+  /* ---------------------------------------------------------------- messages */
+  #corner { @apply pointer-events-none fixed right-5 bottom-5 z-50 w-[min(400px,calc(100vw-40px))]; }
+  #corner > div > * { @apply pointer-events-auto; }
+  #toasts, #activity { @apply flex flex-col gap-2; }
+  #activity:not(:empty) { @apply mb-2; }
+  .toast, #activity .task { @apply relative rounded-xl border border-edge bg-bg px-4 py-3 text-sm; animation: appear .15s; }
+  .toast .btn { @apply ml-2; }
+  .toast .problem .btn { @apply ml-0; }
+  .task .progress { @apply my-2.5; }
+  .x { @apply absolute top-2.5 right-2.5 rounded p-1 text-muted hover:text-ink; }
+  .problem { @apply text-left; }
+  .problem-title { @apply pr-6 font-medium; }
+  .problem > .muted { @apply mt-0.5; }
+  .problem .row { @apply mt-3; }
+  .tech { @apply mt-3 text-[13px] text-muted; }
+  .tech pre { @apply mt-2 max-h-45 border-l border-line pl-3; }
+  .notice { @apply mb-6 rounded-xl border border-line px-5 py-4; }
+  .toast.error .problem-title, .notice .problem-title { @apply text-bad; }
+  .next { @apply mb-10 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line px-5 py-4; }
+  .modal { @apply m-auto w-[min(480px,calc(100vw-40px))] rounded-xl border border-line bg-bg p-6 text-ink; }
+  .modal::backdrop { background: rgb(0 0 0 / .6); }
+  .modal[open] { animation: appear .15s; }
+  .modal h2 { @apply mb-3; }
+
+  /* ---------------------------------------------------------------- new lesson */
+  .hero { @apply mx-auto max-w-[720px] pt-[4vh]; }
+  .hero h1 { @apply text-[clamp(32px,5vw,46px)] leading-[1.1] tracking-[-0.03em]; }
+  .lead { @apply mt-4 mb-9 max-w-[58ch] text-[17px] text-pretty text-muted; }
+  .ask-box { @apply rounded-xl border border-edge transition-colors focus-within:border-ink; }
+  .ask-box.drag { @apply border-dashed border-ink bg-fill; }
+  .ask-box textarea { @apply block field-sizing-content max-h-[45vh] min-h-32 resize-none border-0 bg-transparent px-5 pt-4 text-lg; }
+  .tags { @apply flex flex-wrap gap-2 px-5 not-empty:pb-3; }
+  .file-tag { @apply inline-flex max-w-full items-center gap-2 rounded-md bg-fill py-1 pr-1.5 pl-2.5 text-[13px] break-all; }
+  .file-tag button { @apply text-muted hover:text-ink; }
+  .attach-row { @apply flex flex-wrap items-center gap-2 p-2.5 pt-1; }
+  .attach-row input { @apply w-auto min-w-40 flex-1 border-0 bg-transparent text-sm; }
+  .opts { @apply mt-10 border-t border-line; }
+  .opt { @apply grid min-h-14 grid-cols-[200px_minmax(0,1fr)] items-center gap-4 border-b border-line py-2 max-sm:grid-cols-1 max-sm:gap-1 max-sm:py-3; }
+  .opt > span { @apply text-sm text-muted; }
+  .opt select, .opt input[type=text] { @apply -ml-2 w-[calc(100%+8px)] border-transparent px-2 hover:border-line focus:border-ink; }
+  .editable { @apply relative; }
+  .editable svg { @apply pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted; }
+  .editable input::-webkit-calendar-picker-indicator { display: none !important; }
+  .examples { @apply mt-14; }
+  .examples h3 { @apply mb-2 text-sm font-normal text-muted; }
+  .examples button { @apply block py-1.5 text-left decoration-edge underline-offset-4 hover:underline; }
+
+  /* ---------------------------------------------------------------- library */
+  .lib { @apply grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-x-6 gap-y-10; }
+  .lcard { @apply relative; }
+  .thumb { @apply relative flex aspect-video items-center justify-center overflow-hidden rounded-xl border border-line bg-fill text-sm text-muted transition-colors; }
+  .lcard:hover .thumb { @apply border-ink; }
+  .thumb img { @apply absolute inset-0 size-full object-cover; }
+  .lcard .body { @apply mt-3 grid grid-cols-[1fr_auto] gap-x-3; }
+  .lcard .title { @apply font-medium text-pretty after:absolute after:inset-0; }
+  .lcard .btn { @apply relative z-10 -mt-1; }
+  .lcard .meta { @apply col-span-2 mt-0.5 flex flex-wrap gap-x-3 text-[13px] text-muted; }
+
+  /* ---------------------------------------------------------------- player */
+  .player { @apply grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px]; }
+  .player-head { @apply mb-5 flex flex-wrap items-start justify-between gap-4; }
+  .player-head > div:first-child { @apply min-w-0 flex-1 basis-80; }
+  .player-head h1 { @apply mb-1 text-2xl; }
+  .player-head .facts { @apply flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted; }
+  .makebar:not(:empty) { @apply mb-4 flex flex-col gap-2; }
+  .stage { @apply relative aspect-video overflow-hidden rounded-xl bg-black text-ink select-none; container-type: inline-size; box-shadow: 0 0 0 1px var(--line); }
+  .stage:fullscreen { @apply rounded-none; }
+  .stage video, .stage iframe { @apply absolute inset-0 size-full max-w-none border-0 bg-black; }
+  /* sized to the video frame, so captions stay inside the strip the scene prompts keep free (bottom 140 of 1080 px) */
+  .caption { @apply pointer-events-none absolute bottom-[2.2%] left-1/2 max-w-[86%] -translate-x-1/2 rounded-md px-[.7em] py-[.25em] text-center leading-[1.3] text-white; background: rgb(0 0 0 / .75); font-size: clamp(12px, 1.85cqw, 34px); }
+  .badge-aside { @apply absolute top-3 left-3 max-w-[70%] truncate rounded-md bg-white px-3 py-1 text-[13px] font-medium text-black transition-opacity; }
+  .badge-aside.mini { @apply px-2 opacity-70; }
+  .overlay { @apply absolute inset-0 flex flex-col items-center overflow-auto bg-black p-[4cqw] text-center; gap: clamp(8px, 1.8cqw, 18px); }
+  .overlay > :first-child { margin-top: auto; }
+  .overlay > :last-child { margin-bottom: auto; }
+  .overlay.glass { background: rgb(0 0 0 / .8); }
+  .overlay h2 { @apply max-w-[min(80%,30ch)] flex-none text-balance; font-size: clamp(18px, 3cqw, 30px); }
+  .overlay p { @apply max-w-[56ch] text-pretty; }
+  .overlay > .row { @apply justify-center; }
+  .overlay .problem { @apply w-[min(480px,100%)] text-center; }
+  .overlay .problem-title { @apply pr-0; }
+  .overlay .problem .row { @apply justify-center; }
+  .overlay .problem pre { @apply text-left; }
+  .bigplay { @apply flex size-18 flex-none items-center justify-center rounded-full bg-white pl-1 text-black transition-opacity hover:opacity-80; }
+  .making { @apply flex w-[min(420px,100%)] flex-col text-left text-sm; }
+  .stepline { @apply flex gap-3 py-0.5 text-muted; }
+  .stepline.now { @apply text-ink; }
+  .stepline .mark { @apply flex w-4 flex-none items-center justify-center; }
+  .stepline .mark:empty::before { @apply size-1 rounded-full bg-edge content-['']; }
+  .making .progress { @apply my-3; }
+  .controls { @apply mt-3 flex items-center gap-1; }
+  .controls .btn { @apply text-ink; }
+  .controls .btn[aria-pressed="false"] { @apply text-muted opacity-60; }
+  .controls .time { @apply min-w-24 text-center text-[13px] text-muted tabular-nums; }
+  .controls select { @apply h-9 w-auto border-transparent bg-[position:right_4px_center] py-0 pr-6 pl-2 text-[13px]; }
+  .timeline { @apply mx-3 flex h-9 flex-1 items-center gap-[2px]; }
+  @media (width < 40rem) {
+    .controls { @apply flex-wrap gap-0; }
+    .controls .timeline { @apply order-first mx-0 basis-full; }
+    .controls .time { @apply ml-auto min-w-0; }
+    .controls .btn { @apply w-8; }
+    .attach-row .primary { @apply w-full; }
+  }
+  .blk { @apply relative flex h-full min-w-0 basis-0 cursor-default items-center; }
+  .blk > .bar { @apply h-1 w-full overflow-hidden rounded-[1px] bg-line transition-[height]; }
+  .blk.ready { @apply cursor-pointer; }
+  .blk.ready > .bar { @apply bg-edge; }
+  .blk.ready:hover > .bar { @apply h-2; }
+  .blk.busy > .bar { @apply bg-edge; animation: pulse 1.6s ease-in-out infinite; }
+  .blk.failed > .bar { background: color-mix(in srgb, var(--bad) 45%, var(--bg)); }
+  .blk .fill { @apply h-full bg-ink; }
+  .qm { @apply absolute top-1 z-10 -ml-1 size-2 rounded-full bg-ink; box-shadow: 0 0 0 2px var(--bg); }
+  .askbar { @apply mt-5; }
+  .askline { @apply flex items-center gap-1 rounded-xl border border-edge p-1.5 transition-colors focus-within:border-ink; }
+  .askline input { @apply min-w-0 flex-1 border-0 bg-transparent text-base; }
+  .askbar .chips { @apply mt-3; }
+  .mic.rec { @apply text-bad!; animation: pulse 1.6s ease-in-out infinite; }
+  .side { @apply flex min-h-0 flex-col lg:sticky lg:top-20 lg:max-h-[calc(100vh-104px)]; }
+  .tabs { @apply flex gap-6 border-b border-line; }
+  .tabs button { @apply -mb-px border-b border-transparent pb-3 text-sm text-muted transition-colors hover:text-ink aria-selected:border-ink aria-selected:text-ink; }
+  .tabbody { @apply flex-1 overflow-auto py-2; scrollbar-width: thin; }
+  .item { @apply relative border-b border-line py-3 pr-1 last:border-0; }
+  .item.can { @apply cursor-pointer; }
+  .item .t { @apply flex items-baseline justify-between gap-3 text-sm; }
+  .item .t > span:first-child { @apply text-pretty; }
+  .item.can:hover .t > span:first-child { @apply underline decoration-edge underline-offset-4; }
+  .item.on .t { @apply font-medium; }
+  .item.on::before { @apply absolute top-3 bottom-3 -left-4 w-[2px] bg-ink content-['']; }
+  .item .d { @apply mt-1 text-[13px] text-pretty text-muted; }
+  .item:not(.on) .goal { @apply line-clamp-2; }
+  .item .acts:not(:empty) { @apply mt-2.5; }
+  /* with a mouse, the button of a part takes the place of its length while the pointer is there */
+  @media (hover: hover) {
+    .item:not(.on) .acts:not(:empty) { @apply absolute top-1.5 right-0 mt-0 bg-bg pl-3 opacity-0; }
+    .item:not(.on):is(:hover, :focus-within) .acts { @apply opacity-100; }
+  }
+  .tline { @apply cursor-pointer py-1 text-sm text-muted transition-colors hover:text-ink; }
+  .tline.on { @apply text-ink; }
+  .tline.head { @apply mt-5 mb-1 cursor-default font-medium text-ink first:mt-2; }
+  .tabbody > p { @apply py-3; }
+  .side details { @apply mt-4; }
+  .loglines { @apply mt-2 flex flex-col gap-1.5 text-[12.5px] break-words text-muted; }
+  .loglines .warn { @apply text-ink; } .loglines .error { @apply text-bad; }
+  .adapt { @apply border-b border-line py-3 text-[13px] text-muted; }
+
+  /* ---------------------------------------------------------------- settings */
+  .settings { @apply mx-auto grid max-w-[980px] gap-x-14 gap-y-8 md:grid-cols-[150px_minmax(0,1fr)]; }
+  .settings > nav { @apply flex flex-wrap gap-x-5 gap-y-1 self-start md:sticky md:top-24 md:flex-col; }
+  .settings > nav a { @apply py-1 text-sm text-muted transition-colors hover:text-ink aria-[current=page]:text-ink; }
+  .settings section { @apply mb-14; }
+  .settings section > h2 { @apply mb-2 text-2xl; }
+  .settings section > h2 + :not(p) { @apply mt-6; }
+  .settings section > p.muted { @apply mb-7 max-w-[64ch] text-pretty; }
+  .settings section p.small { @apply mb-4; }
+  .settings h3 { @apply mt-8 mb-2; }
+  .settings details h3:first-child { @apply mt-0; }
+  .conn-list { @apply mb-6 border-t border-line empty:hidden; }
+  .conn-item, .voice-item { @apply flex items-center gap-4 border-b border-line py-3; }
+  .grow { @apply min-w-0 flex-1; }
+  .hint { @apply mb-5 border-l border-edge pl-4 text-[13px] text-pretty text-muted; }
+  .check-row { @apply grid grid-cols-[20px_190px_minmax(0,1fr)] gap-x-3 border-b border-line py-3 text-sm max-sm:grid-cols-[20px_1fr]; }
+  .check-row > div { @apply break-words text-muted max-sm:col-start-2; }
+  .check-row .mark { @apply mt-0.5; }
+  .check-row .fix { @apply mt-1 text-ink; }
+  .readaloud { @apply my-3 border-l border-edge pl-4 text-[17px] leading-relaxed; }
+  .status-card { @apply mb-5 rounded-xl border border-line px-5 py-4 text-sm; }
+  .status-card .row { @apply mt-3; }
+  .advanced { @apply my-6; }
+  .advanced > summary { @apply py-1 text-sm text-muted hover:text-ink; }
+  .advanced > div { @apply pt-4; }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes appear { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { 50% { opacity: .35; } }
+@keyframes slide { from { margin-left: 0; } to { margin-left: 70%; } }
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { transition-duration: 0s !important; }
+  .progress.unknown > div { animation: none; width: 100%; opacity: .4; }
+  .pill.busy::before, .blk.busy > .bar, .mic.rec { animation: none; }
+}
